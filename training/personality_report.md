@@ -6,6 +6,6 @@ Each row is one personality living 3 simulated days in the same kinds of rooms. 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Curious explorer | 0 | 29 | 8 | 24 | 0 | 11 | 0 | 4 | 9 | 13 | 0 | 2 |
 | Playful goofball | 0 | 29 | 7 | 0 | 23 | 9 | 0 | 3 | 10 | 19 | 0 | 0 |
-| Lazy napper | 0 | 31 | 7 | 0 | 2 | 16 | 3 | 4 | 12 | 11 | 14 | 0 |
+| Lazy napper | 0 | 31 | 7 | 0 | 2 | 16 | 3 | 4 | 12 | 11 | 15 | 0 |
 | Shy scaredy-cat | 0 | 25 | 7 | 2 | 7 | 13 | 18 | 3 | 11 | 14 | 1 | 0 |
-| Cuddly sweetheart | 0 | 24 | 7 | 0 | 7 | 21 | 0 | 2 | 8 | 30 | 0 | 0 |
+| Cuddly sweetheart | 0 | 25 | 7 | 0 | 7 | 21 | 0 | 2 | 8 | 30 | 0 | 0 |
