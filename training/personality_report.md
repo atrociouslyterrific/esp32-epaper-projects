@@ -4,8 +4,8 @@ Each row is one personality living 3 simulated days in the same kinds of rooms. 
 
 | Personality | idle | nap | eat | explore | play | sing | hide | warm_up | cool_down | call | dance | window |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Curious explorer | 0 | 29 | 8 | 25 | 0 | 16 | 0 | 3 | 9 | 8 | 0 | 2 |
-| Playful goofball | 0 | 31 | 7 | 0 | 26 | 14 | 0 | 3 | 9 | 11 | 0 | 0 |
-| Lazy napper | 0 | 30 | 7 | 0 | 3 | 19 | 3 | 5 | 12 | 9 | 10 | 1 |
-| Shy scaredy-cat | 0 | 25 | 7 | 2 | 7 | 17 | 20 | 4 | 10 | 8 | 1 | 0 |
-| Cuddly sweetheart | 0 | 25 | 7 | 0 | 7 | 23 | 0 | 3 | 7 | 27 | 0 | 0 |
+| Curious explorer | 0 | 29 | 8 | 26 | 0 | 14 | 0 | 3 | 9 | 9 | 0 | 2 |
+| Playful goofball | 0 | 31 | 7 | 0 | 24 | 16 | 0 | 4 | 10 | 10 | 0 | 0 |
+| Lazy napper | 0 | 31 | 7 | 1 | 3 | 21 | 3 | 5 | 11 | 7 | 11 | 1 |
+| Shy scaredy-cat | 0 | 26 | 7 | 4 | 6 | 17 | 17 | 4 | 10 | 7 | 0 | 0 |
+| Cuddly sweetheart | 0 | 25 | 7 | 0 | 6 | 25 | 0 | 3 | 7 | 26 | 0 | 0 |
