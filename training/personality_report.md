@@ -8,4 +8,4 @@ Each row is one personality living 3 simulated days in the same kinds of rooms. 
 | Playful goofball | 0 | 29 | 7 | 0 | 23 | 13 | 0 | 3 | 10 | 14 | 0 | 0 |
 | Lazy napper | 0 | 30 | 7 | 0 | 3 | 19 | 2 | 5 | 11 | 10 | 12 | 0 |
 | Shy scaredy-cat | 0 | 25 | 7 | 3 | 6 | 19 | 18 | 4 | 10 | 8 | 0 | 0 |
-| Cuddly sweetheart | 0 | 24 | 7 | 1 | 6 | 23 | 0 | 3 | 7 | 29 | 0 | 0 |
+| Cuddly sweetheart | 0 | 24 | 7 | 1 | 6 | 23 | 0 | 2 | 7 | 29 | 0 | 0 |
