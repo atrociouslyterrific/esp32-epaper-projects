@@ -166,7 +166,11 @@ def test_loss(model):
 
 
 def train(ck=None):
-    seed = SEED + (ck["gen"] if ck else 0)
+    # A new seed every run. (It used to depend only on the version number, so when the old version
+    # was kept, the next run repeated the same practice.) The big offset stays clear of the test seeds.
+    run = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) * 100 + int(os.environ.get("GITHUB_RUN_ATTEMPT", "0"))
+    seed = SEED + 1_000_000 + run + (ck["gen"] if ck else 0)
+    print(f"practice seed {seed}", flush=True)
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     lines = SC.make_lines(80000, seed=seed)
