@@ -19,6 +19,7 @@ torch.set_num_threads(int(os.environ.get("PIP_THREADS", "2")))
 
 sys.path.insert(0, os.path.dirname(__file__))
 import pip_world as W  # noqa: E402
+import status_file  # noqa: E402
 
 SEED = 7
 HIDDEN = 512  # neurons per hidden layer (was 256, 160, 96, 48)
@@ -41,6 +42,7 @@ STATUS = {"state": "starting", "update": 0, "total_updates": UPDATES, "elapsed_s
           "run_url": os.environ.get("RUN_URL", ""), "commit": os.environ.get("GITHUB_SHA", "")[:7]}
 
 
+@status_file.one_at_a_time(STATUS_PATH)
 def write_status(**changes):
     """Save training progress; the workflow uploads this file for the status website."""
     STATUS.update(changes)
@@ -52,10 +54,7 @@ def write_status(**changes):
                 STATUS[part] = saved[part]
     except Exception:
         pass
-    tmp = STATUS_PATH + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(STATUS, f)
-    os.replace(tmp, STATUS_PATH)
+    status_file.save(STATUS_PATH, STATUS)
 
 
 class Actor(nn.Module):

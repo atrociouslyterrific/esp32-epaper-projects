@@ -19,6 +19,7 @@ torch.set_num_threads(int(os.environ.get("PIP_THREADS", "2")))  # shares the mac
 
 sys.path.insert(0, os.path.dirname(__file__))
 import speech_corpus as SC  # noqa: E402
+import status_file  # noqa: E402
 
 SEED = 11
 HIDDEN = 512  # memory cells (was 256, 160, 128, 96)
@@ -51,6 +52,7 @@ class Voice(nn.Module):
         return self.out(y), h
 
 
+@status_file.one_at_a_time(STATUS_PATH)
 def update_status(**voice):
     try:
         s = json.load(open(STATUS_PATH))
@@ -64,9 +66,7 @@ def update_status(**voice):
     elif brain_done and voice.get("state") in ("trained", "done"):
         s["state"] = "trained"
     s["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    tmp = STATUS_PATH + ".tmp"
-    json.dump(s, open(tmp, "w"))
-    os.replace(tmp, STATUS_PATH)
+    status_file.save(STATUS_PATH, s)
 
 
 def prompt_for(mood, src="I", heard=""):

@@ -20,6 +20,7 @@ torch.set_num_threads(int(os.environ.get("PIP_MOTION_THREADS", "1")))  # small m
 
 sys.path.insert(0, os.path.dirname(__file__))
 import motion_corpus as MC  # noqa: E402
+import status_file  # noqa: E402
 
 SEED = 21
 HIDDEN = 96
@@ -90,15 +91,14 @@ def generate(model, action, mood, energy, temperature=0.8, rng=None):
         return frames
 
 
+@status_file.one_at_a_time(STATUS_PATH)
 def update_status(**motion):
     try:
         s = json.load(open(STATUS_PATH))
     except Exception:
         s = {}
     s.setdefault("motion", {}).update(motion)
-    tmp = STATUS_PATH + ".m.tmp"
-    json.dump(s, open(tmp, "w"))
-    os.replace(tmp, STATUS_PATH)
+    status_file.save(STATUS_PATH, s)
 
 
 def quantize_rows(w):
