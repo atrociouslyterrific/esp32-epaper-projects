@@ -375,7 +375,8 @@ if __name__ == "__main__":
         except Exception:
             pass
     model = train(ck)
-    gen = (ck["gen"] + 1) if ck else prev_gen + 1
+    # Never reuse a version number, even after going back to an older version
+    gen = status_file.next_version(os.path.join(OUT, "prev_status.json"), "voice_version", ck["gen"] if ck else prev_gen)
     new_loss = test_loss(model)
     kept = "new"
     if ck:
@@ -383,7 +384,7 @@ if __name__ == "__main__":
         old.load_state_dict(ck["model"])
         old_loss = test_loss(old)
         print(f"voice test loss: old {old_loss:.4f}, new {new_loss:.4f}", flush=True)
-        if new_loss > old_loss + 0.002:
+        if not new_loss < old_loss:  # no "close enough": small losses would add up run after run
             kept, model, gen, new_loss = "old", old, ck["gen"], old_loss
         update_status(old_test_loss=round(old_loss, 4))
     VOICE_GEN = gen

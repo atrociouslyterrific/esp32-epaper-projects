@@ -426,8 +426,9 @@ if __name__ == "__main__":
     write_status(mode=("grown" if ck.get("grown") else "continue") if ck else ("fresh brain" if old_ck else ("new shape" if prev_gen else "scratch")),
                  from_version=ck["gen"] if ck else prev_gen)
     actor, critic, opt = train(ck)
-    gen = (ck["gen"] + 1) if ck else prev_gen + 1
-    # Keep the new brain only if it's at least as good as the old one (same test worlds, current rules)
+    # Never reuse a version number, even after going back to an older version
+    gen = status_file.next_version(os.path.join(OUT, "prev_status.json"), "brain_version", ck["gen"] if ck else prev_gen)
+    # Keep the new brain only if it scores better than the old one (same test worlds, current rules)
     new_score = evaluate(actor)
     kept = "new"
     if old_ck:
@@ -435,7 +436,7 @@ if __name__ == "__main__":
         old.load_state_dict(old_ck["actor"])
         old_score = evaluate(old)
         print(f"test score: old brain {old_score:.4f}, new brain {new_score:.4f}", flush=True)
-        if new_score < old_score - 0.002:
+        if not new_score > old_score:  # no "close enough": small losses would add up run after run
             kept = "old"
             actor.load_state_dict(old_ck["actor"])
             critic.load_state_dict(old_ck["critic"])

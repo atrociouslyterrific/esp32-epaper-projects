@@ -23,3 +23,13 @@ def save(path, data):
     with open(tmp, "w") as f:
         json.dump(data, f)
     os.replace(tmp, path)
+
+
+def next_version(prev_status, key, current):
+    """The next unused version number: one more than the highest so far, here or in the history."""
+    try:
+        with open(prev_status) as f:
+            used = [h.get(key) or 0 for h in json.load(f).get("history", [])]
+    except Exception:  # no history yet
+        used = []
+    return max([current, *used]) + 1
