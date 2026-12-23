@@ -3,7 +3,7 @@ name: Train Pip brain
 # Trains Pip's neural network and its voice model on GitHub's computers (never on your Mac),
 # checks the C version matches, and saves the trained brain into PipAI/pip_brain.h.
 # Every hour it picks up from the last saved version (the "checkpoints" release) and keeps
-# training; a new version only replaces the old one if it tests at least as well.
+# training; a new version only replaces the old one if it tests better.
 on:
   schedule:
     - cron: "0 * * * *"   # every hour, on the hour

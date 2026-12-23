@@ -19,6 +19,7 @@ torch.set_num_threads(int(os.environ.get("PIP_THREADS", "2")))
 
 sys.path.insert(0, os.path.dirname(__file__))
 import pip_world as W  # noqa: E402
+import gentle  # noqa: E402
 import status_file  # noqa: E402
 
 SEED = 7
@@ -27,7 +28,8 @@ ENVS = 128
 ROLLOUT = 256
 UPDATES = int(os.environ.get("PIP_UPDATES", "1500"))            # training from scratch
 CONTINUE_UPDATES = int(os.environ.get("PIP_CONTINUE_UPDATES", "600"))  # nightly top-up from the last version
-CONTINUE_LR = 1.5e-4
+CONTINUE_LR = 3e-5   # top-ups: small steps (was 1.5e-4, which kept knocking a good brain off its best)
+GROWN_LR = 1.5e-4    # a brain that just got new neurons or senses has more to learn
 GAMMA, LAM = 0.99, 0.95
 CLIP, ENT_COEF, VF_COEF, LR = 0.2, 0.005, 0.5, 3e-4
 EPOCHS, MINIBATCH = 4, 4096
@@ -135,18 +137,18 @@ def train(ck=None):
     if ck:
         actor.load_state_dict(ck["actor"])
         critic.load_state_dict(ck["critic"])
-        try:
-            opt.load_state_dict(ck["opt"])
-        except Exception:
-            pass
-        for g in opt.param_groups:
-            g["lr"] = CONTINUE_LR
+        # The optimizer starts empty: a saved one may come from a practice run that was rejected.
+        peak = GROWN_LR if ck.get("grown") else CONTINUE_LR
         updates = UPDATES if ck.get("grown") else CONTINUE_UPDATES  # a grown brain has new senses to learn
+        print(f"biggest step size {peak:g}", flush=True)
         print(f"continuing from brain version {ck['gen']} for {updates} updates", flush=True)
     STATUS["total_updates"] = updates
 
     start = time.time()
     for update in range(updates):
+        if ck:
+            for g in opt.param_groups:
+                g["lr"] = gentle.step_size(update, updates, peak)
         obs = np.zeros((ROLLOUT, ENVS, W.N_FEATURES), dtype=np.float32)
         acts = np.zeros((ROLLOUT, ENVS), dtype=np.int64)
         logps = np.zeros((ROLLOUT, ENVS), dtype=np.float32)
@@ -223,7 +225,7 @@ def train(ck=None):
         if update % 10 == 0 or update == updates - 1:
             print(f"update {update:4d}  avg reward/step {rews.mean():+.4f}  "
                   f"{time.time() - start:5.0f}s", flush=True)
-    return actor, critic, opt
+    return actor, critic
 
 
 def evaluate(actor, steps=720, envs=96):
@@ -425,7 +427,7 @@ if __name__ == "__main__":
             pass
     write_status(mode=("grown" if ck.get("grown") else "continue") if ck else ("fresh brain" if old_ck else ("new shape" if prev_gen else "scratch")),
                  from_version=ck["gen"] if ck else prev_gen)
-    actor, critic, opt = train(ck)
+    actor, critic = train(ck)
     # Never reuse a version number, even after going back to an older version
     gen = status_file.next_version(os.path.join(OUT, "prev_status.json"), "brain_version", ck["gen"] if ck else prev_gen)
     # Keep the new brain only if it scores better than the old one (same test worlds, current rules)
@@ -445,7 +447,7 @@ if __name__ == "__main__":
     BRAIN_GEN = gen
     write_status(state="testing", brain_version=gen, kept=kept, score=round(new_score, 4))
     os.makedirs(os.path.join(OUT, "ckpt"), exist_ok=True)
-    torch.save({"actor": actor.state_dict(), "critic": critic.state_dict(), "opt": opt.state_dict(),
+    torch.save({"actor": actor.state_dict(), "critic": critic.state_dict(),
                 "gen": gen, "score": new_score}, os.path.join(OUT, "ckpt", "brain.pt"))
     export_header(actor, os.path.join(ROOT, "PipAI", "pip_brain.h"))
     board_actor = quantized_copy(actor)  # exactly what runs on the board (8-bit layers 1-2)

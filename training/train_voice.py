@@ -19,13 +19,15 @@ torch.set_num_threads(int(os.environ.get("PIP_THREADS", "2")))  # shares the mac
 
 sys.path.insert(0, os.path.dirname(__file__))
 import speech_corpus as SC  # noqa: E402
+import gentle  # noqa: E402
 import status_file  # noqa: E402
 
 SEED = 11
 HIDDEN = 512  # memory cells (was 256, 160, 128, 96)
 STEPS = int(os.environ.get("PIP_VOICE_STEPS", "5000"))                 # from scratch
 CONTINUE_STEPS = int(os.environ.get("PIP_VOICE_CONTINUE_STEPS", "5000"))  # each top-up run (was 2000: too little, Pip wrote gibberish)
-CONTINUE_LR = 1e-3
+CONTINUE_LR = 1e-4  # top-ups: small steps (was 1e-3, which kept knocking a good voice off its best)
+GROWN_LR = 1e-3     # a voice that just got new neurons or symbols has more to learn
 BATCH, SEQ, LR = 128, 96, 3e-3
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -181,13 +183,15 @@ def train(ck=None):
     lr = LR
     if ck:
         model.load_state_dict(ck["model"])
-        steps, lr = (STEPS if ck.get("grown") else CONTINUE_STEPS), CONTINUE_LR  # grown: new things to learn
+        steps, lr = (STEPS, GROWN_LR) if ck.get("grown") else (CONTINUE_STEPS, CONTINUE_LR)
+        print(f"biggest step size {lr:g}", flush=True)
         print(f"continuing voice version {ck['gen']} for {steps} steps", flush=True)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps)
     start = time.time()
     loss_hist = []
     for step in range(steps):
+        for g in opt.param_groups:
+            g["lr"] = gentle.step_size(step, steps, lr)
         starts = rng.integers(0, len(stream) - SEQ - 1, BATCH)
         x = torch.from_numpy(np.stack([stream[s:s + SEQ] for s in starts]))
         y = torch.from_numpy(np.stack([stream[s + 1:s + SEQ + 1] for s in starts]))
@@ -197,7 +201,6 @@ def train(ck=None):
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
-        sched.step()
         if step % 100 == 0 or step == steps - 1:
             loss_hist.append(round(float(loss), 4))
             ex = samples(model, np.random.default_rng(step), per_mood=2)
